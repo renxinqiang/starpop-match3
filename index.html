@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星糖消消乐 · StarPop Match-3</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Ambient twilight background layer -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar glass-panel">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <defs>
+              <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="50%" stop-color="#f472b6" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+            <path d="M18 2 L22.2 12.6 L33.5 13.5 L24.8 20.9 L27.5 32 L18 26 L8.5 32 L11.2 20.9 L2.5 13.5 L13.8 12.6 Z" fill="url(#brandGrad)" stroke="rgba(255,255,255,0.7)" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">星糖消消乐</h1>
+          <span class="brand-sub">STARPOP MATCH-3</span>
+        </div>
+        <div class="level-pill" id="level-badge" title="当前关卡">第 1 关 · 星光启程</div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-levels" title="选择关卡">
+          <span class="btn-icon" aria-hidden="true">☰</span>
+          <span class="btn-label">选关</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-restart" title="重新开始 (R)">
+          <span class="btn-icon" aria-hidden="true">↻</span>
+          <span class="btn-label">重玩</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-mute" title="开关音效 (M)" aria-pressed="false">
+          <span class="btn-icon" id="mute-icon" aria-hidden="true">🔊</span>
+          <span class="btn-label" id="mute-label">音效</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Play Area -->
+    <main class="main-layout">
+      <!-- Left HUD Sidebar -->
+      <aside class="hud-panel">
+        <!-- Moves & Combo Card -->
+        <section class="glass-card moves-card">
+          <div class="moves-metric">
+            <span class="metric-label" id="moves-label">剩余步数</span>
+            <div class="moves-value" id="moves-value">20</div>
+          </div>
+          <div class="combo-divider"></div>
+          <div class="combo-metric">
+            <span class="metric-label">最高连击</span>
+            <div class="combo-value" id="max-combo-value">x0</div>
+          </div>
+        </section>
+
+        <!-- Score & 3-Star Progress Card -->
+        <section class="glass-card score-card">
+          <div class="score-header">
+            <span class="metric-label">当前得分</span>
+            <span class="best-badge" id="best-score-badge">最高 0</span>
+          </div>
+          <div class="score-value" id="score-value">0</div>
+
+          <div class="star-progress-wrap" id="star-progress-wrap">
+            <div class="star-bar-track">
+              <div class="star-bar-fill" id="star-bar-fill" style="width: 0%"></div>
+            </div>
+            <div class="star-markers" id="star-markers">
+              <div class="star-marker" id="star-marker-1" data-star="1">
+                <span class="star-glyph">★</span>
+                <span class="star-thresh" id="star-thresh-1">1200</span>
+              </div>
+              <div class="star-marker" id="star-marker-2" data-star="2">
+                <span class="star-glyph">★</span>
+                <span class="star-thresh" id="star-thresh-2">2200</span>
+              </div>
+              <div class="star-marker" id="star-marker-3" data-star="3">
+                <span class="star-glyph">★</span>
+                <span class="star-thresh" id="star-thresh-3">3500</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Goals Card -->
+        <section class="glass-card goals-card">
+          <div class="card-heading">
+            <span class="metric-label">通关目标</span>
+            <span class="level-subtitle" id="level-subtitle">达到目标分数</span>
+          </div>
+          <div class="goals-list" id="goals-list"></div>
+        </section>
+
+        <!-- Compact Special Guide Card -->
+        <section class="glass-card guide-card">
+          <div class="card-heading">
+            <span class="metric-label">星糖合成秘籍</span>
+            <span class="shortcut-hint">H 提示 · R 重开 · M 静音</span>
+          </div>
+          <div class="guide-grid">
+            <div class="guide-item"><span class="guide-dot dot-stripe">⚡</span><span><b>4连</b> 条纹激光</span></div>
+            <div class="guide-item"><span class="guide-dot dot-bomb">💥</span><span><b>L/T型</b> 范围炸弹</span></div>
+            <div class="guide-item"><span class="guide-dot dot-rainbow">🌈</span><span><b>5连</b> 彩虹魔球</span></div>
+            <div class="guide-item"><span class="guide-dot dot-combo">✨</span><span><b>特效互换</b> 超级连携</span></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Board & Booster Dock -->
+      <section class="stage-column">
+        <div class="board-frame glass-panel" id="board-frame">
+          <div class="canvas-holder" id="canvas-holder">
+            <canvas id="game-canvas" aria-label="星糖消消乐棋盘"></canvas>
+          </div>
+          <div class="mode-banner hidden" id="mode-banner">
+            <span>🔨 魔法锤已激活：点击任意宝石敲碎它（按 Esc 取消）</span>
+            <button type="button" class="banner-cancel" id="btn-cancel-hammer">取消</button>
+          </div>
+        </div>
+
+        <!-- Bottom Booster Dock -->
+        <div class="booster-dock glass-panel" role="toolbar" aria-label="道具栏">
+          <button type="button" class="booster-btn" id="btn-hint" title="显示推荐走法 (H)">
+            <span class="booster-emoji" aria-hidden="true">💡</span>
+            <span class="booster-info">
+              <span class="booster-name">提示</span>
+              <span class="booster-key">H</span>
+            </span>
+            <span class="booster-count infinite">∞</span>
+          </button>
+
+          <button type="button" class="booster-btn" id="btn-hammer" title="敲碎任意单个宝石">
+            <span class="booster-emoji" aria-hidden="true">🔨</span>
+            <span class="booster-info">
+              <span class="booster-name">魔法锤</span>
+              <span class="booster-key">单点消除</span>
+            </span>
+            <span class="booster-count" id="count-hammer">3</span>
+          </button>
+
+          <button type="button" class="booster-btn" id="btn-shuffle" title="重新打乱棋盘宝石">
+            <span class="booster-emoji" aria-hidden="true">🌀</span>
+            <span class="booster-info">
+              <span class="booster-name">洗牌</span>
+              <span class="booster-key">重排棋盘</span>
+            </span>
+            <span class="booster-count" id="count-shuffle">2</span>
+          </button>
+
+          <button type="button" class="booster-btn" id="btn-extra-moves" title="增加 5 步">
+            <span class="booster-emoji" aria-hidden="true">⏳</span>
+            <span class="booster-info">
+              <span class="booster-name">+5步</span>
+              <span class="booster-key">续命加步</span>
+            </span>
+            <span class="booster-count" id="count-extra-moves">1</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Level Select Modal -->
+  <div class="modal-backdrop hidden" id="modal-levels" role="dialog" aria-modal="true" aria-labelledby="levels-modal-title">
+    <div class="modal-card modal-levels-card glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="levels-modal-title">星图选关</h2>
+          <p class="modal-sub">自由挑选任意关卡挑战，收集全部 30 颗星糖星星</p>
+        </div>
+        <div class="modal-header-right">
+          <div class="total-stars-pill" id="total-stars-pill">★ 0 / 30</div>
+          <button type="button" class="close-btn" id="btn-close-levels" aria-label="关闭">✕</button>
+        </div>
+      </div>
+
+      <!-- Endless Mode Card -->
+      <div class="endless-banner" id="card-endless" tabindex="0" role="button">
+        <div class="endless-left">
+          <div class="endless-icon">🌌</div>
+          <div>
+            <div class="endless-title">无尽星海模式 <span class="tag-pill">ENDLESS</span></div>
+            <div class="endless-desc">无限步数畅爽消除，自由连击冲击最高分纪录</div>
+          </div>
+        </div>
+        <div class="endless-right">
+          <div class="endless-best-label">历史最高</div>
+          <div class="endless-best-val" id="endless-best-score">0</div>
+        </div>
+      </div>
+
+      <!-- 10 Campaign Levels Grid -->
+      <div class="levels-grid" id="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop hidden" id="modal-win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card modal-result-card glass-panel">
+      <div class="result-badge win-badge">关卡达成</div>
+      <h2 class="result-title" id="win-title">星光璀璨！</h2>
+      <p class="result-subtitle" id="win-level-name">第 1 关 · 星光启程</p>
+
+      <div class="result-stars" id="win-stars" aria-label="获得星级">
+        <span class="big-star" data-idx="1">★</span>
+        <span class="big-star" data-idx="2">★</span>
+        <span class="big-star" data-idx="3">★</span>
+      </div>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span class="stat-label">最终得分</span>
+          <span class="stat-val" id="win-score">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">最高连击</span>
+          <span class="stat-val" id="win-combo">x1</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="primary-btn" id="btn-next-level">下一关 →</button>
+        <button type="button" class="secondary-btn" id="btn-win-replay">重玩本关</button>
+        <button type="button" class="ghost-btn" id="btn-win-levels">选择关卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-backdrop hidden" id="modal-lose" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+    <div class="modal-card modal-result-card glass-panel">
+      <div class="result-badge lose-badge">步数耗尽</div>
+      <h2 class="result-title" id="lose-title">差一点点！</h2>
+      <p class="result-subtitle" id="lose-desc">星糖能量还差一点就满溢了，要不要继续冲刺？</p>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span class="stat-label">本局得分</span>
+          <span class="stat-val" id="lose-score">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">最高连击</span>
+          <span class="stat-val" id="lose-combo">x1</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="accent-btn" id="btn-lose-continue">⏳ +5步继续</button>
+        <button type="button" class="primary-btn" id="btn-lose-retry">重新挑战</button>
+        <button type="button" class="ghost-btn" id="btn-lose-levels">选择关卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strict Contract Load Order (works both via HTTP and file://) -->
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
